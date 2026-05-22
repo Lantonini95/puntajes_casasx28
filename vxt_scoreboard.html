@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Tablero X28 Alarmas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Barlow:wght@400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#f57c00}
+
+  .root{
+    width:1920px;height:1080px;
+    background:#f57c00;
+    font-family:'Barlow',sans-serif;
+    padding:40px 60px 30px 60px;
+    position:relative;
+  }
+
+  /* TÍTULO */
+  .title{
+    font-family:'Oswald',sans-serif;font-size:64px;font-weight:700;
+    color:#fff;text-align:center;text-transform:uppercase;
+    letter-spacing:2px;line-height:1.1;
+    width:calc(100% - 260px);
+  }
+
+  /* TIMER */
+  .timer{
+    font-family:'Oswald',sans-serif;font-size:90px;font-weight:700;
+    color:#fff;position:absolute;top:36px;right:60px;
+  }
+
+  /* CUERPO */
+  .body{display:flex;gap:40px;margin-top:30px;align-items:flex-start}
+
+  /* COLUMNA IZQUIERDA */
+  .left{width:280px;flex-shrink:0;padding-top:10px}
+  .left-title{
+    color:#fff;font-size:20px;font-weight:600;font-family:'Oswald',sans-serif;
+    text-transform:uppercase;letter-spacing:1px;
+    border-bottom:2px solid rgba(255,255,255,.5);padding-bottom:8px;margin-bottom:14px
+  }
+  .left-desc{color:#fff;font-size:18px;line-height:1.6;font-style:italic}
+
+  /* TABLA */
+  .table-wrap{
+    flex:1;background:rgba(255,255,255,.12);
+    border-radius:12px;overflow:hidden;
+    border:2px solid rgba(255,255,255,.35)
+  }
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+
+  /* Fila de avatares */
+  .row-avatars td{padding:6px 4px;vertical-align:bottom}
+  .avatar{
+    width:80px;height:80px;border-radius:8px;
+    object-fit:cover;display:block;margin:0 auto;
+    border:3px solid rgba(255,255,255,.6)
+  }
+  .avatar-placeholder{
+    width:80px;height:80px;border-radius:8px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;font-weight:700;color:#fff;margin:0 auto
+  }
+  .col-event{width:280px}
+
+  /* Encabezados de categoría */
+  th,td{padding:10px 8px;text-align:center;border:1px solid rgba(255,255,255,.2);font-size:18px}
+  .th-event{
+    background:#26c6da;color:#003d47;
+    font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;
+    text-align:left;padding-left:16px;text-transform:uppercase
+  }
+  .th-cat{
+    font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;
+    text-transform:uppercase;letter-spacing:.5px
+  }
+  .th-cercanía  {background:#29b6f6;color:#01579b}
+  .th-eficiencia{background:#ffb300;color:#4a2c00}
+  .th-tecnologia{background:#ab47bc;color:#fff}
+  .th-experiencia{background:#66bb6a;color:#1b5e20}
+  .th-cultura   {background:#ef5350;color:#fff}
+
+  /* Celdas de datos */
+  td.v-cercanía  {color:#1565c0;font-weight:700}
+  td.v-eficiencia{color:#e65100;font-weight:700}
+  td.v-tecnologia{color:#6a1b9a;font-weight:700}
+  td.v-experiencia{color:#2e7d32;font-weight:700}
+  td.v-cultura   {color:#b71c1c;font-weight:700}
+
+  td.highlight{font-size:26px!important}
+  .event-name{text-align:left;padding-left:16px;font-size:16px;color:#fff;font-weight:500}
+  .row-even td{background:rgba(255,255,255,.08)}
+  .row-odd  td{background:rgba(255,255,255,.03)}
+
+  /* Fila totales */
+  .row-total th,.row-total td{
+    background:#00acc1;color:#fff;font-weight:700;
+    font-family:'Oswald',sans-serif;font-size:26px
+  }
+
+  /* FOOTER */
+  .footer{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:22px;padding:0 4px
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-logo{
+    background:#fff;color:#f57c00;border-radius:6px;
+    padding:4px 14px;font-family:'Oswald',sans-serif;font-weight:700;font-size:28px
+  }
+  .brand-name{color:#fff;font-family:'Oswald',sans-serif;font-size:24px;letter-spacing:2px;text-transform:uppercase}
+  .slogan{font-family:'Oswald',sans-serif;color:#fff;font-size:28px;font-style:italic}
+  .qr-box{
+    width:100px;height:100px;background:#fff;border-radius:8px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:12px;color:#666;text-align:center;gap:4px
+  }
+  .qr-label{
+    font-family:'Oswald',sans-serif;font-size:14px;font-weight:600;
+    color:#f57c00;text-transform:uppercase
+  }
+  #status{position:fixed;bottom:6px;right:10px;font-size:12px;color:rgba(255,255,255,.5)}
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- TÍTULO + TIMER -->
+  <div class="title" id="main-title">UN NUEVO DESAFÍO TE ESPERA, ¿ESTÁS PREPARADO?</div>
+  <div class="timer" id="timer">8:28</div>
+
+  <!-- CUERPO -->
+  <div class="body">
+    <!-- Izquierda -->
+    <div class="left">
+      <div class="left-title">Puntajes generales</div>
+      <p class="left-desc" id="description">
+        Cada 4 años pasa algo que nos une más que cualquier otra cosa.
+        Se viene, se viene...
+      </p>
+    </div>
+
+    <!-- Tabla -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <!-- Fila avatares -->
+          <tr class="row-avatars">
+            <td class="th-event" rowspan="2" style="vertical-align:middle">Evento / Desafío</td>
+            <td style="background:#29b6f6;padding:6px">
+              <img class="avatar" id="av0" src="" onerror="this.style.display='none'" alt=""/>
+              <div class="avatar-placeholder" id="avp0" style="background:#0288d1">C</div>
+            </td>
+            <td style="background:#ffb300;padding:6px">
+              <img class="avatar" id="av1" src="" onerror="this.style.display='none'" alt=""/>
+              <div class="avatar-placeholder" id="avp1" style="background:#f9a825">E</div>
+            </td>
+            <td style="background:#ab47bc;padding:6px">
+              <img class="avatar" id="av2" src="" onerror="this.style.display='none'" alt=""/>
+              <div class="avatar-placeholder" id="avp2" style="background:#8e24aa">T</div>
+            </td>
+            <td style="background:#66bb6a;padding:6px">
+              <img class="avatar" id="av3" src="" onerror="this.style.display='none'" alt=""/>
+              <div class="avatar-placeholder" id="avp3" style="background:#388e3c">Exp</div>
+            </td>
+            <td style="background:#ef5350;padding:6px">
+              <img class="avatar" id="av4" src="" onerror="this.style.display='none'" alt=""/>
+              <div class="avatar-placeholder" id="avp4" style="background:#c62828">Cu</div>
+            </td>
+          </tr>
+          <!-- Fila nombres de categoría -->
+          <tr>
+            <th class="th-cat th-cercanía"  id="cat0">Cercanía</th>
+            <th class="th-cat th-eficiencia" id="cat1">Eficiencia</th>
+            <th class="th-cat th-tecnologia" id="cat2">Tecnología</th>
+            <th class="th-cat th-experiencia" id="cat3">Experiencia</th>
+            <th class="th-cat th-cultura"    id="cat4">Cultura</th>
+          </tr>
+        </thead>
+        <tbody id="score-body">
+          <!-- Se llena dinámicamente -->
+        </tbody>
+        <tfoot>
+          <tr class="row-total" id="row-total">
+            <th class="th-event" style="text-align:left;padding-left:16px">Totales</th>
+            <td id="tot0">—</td>
+            <td id="tot1">—</td>
+            <td id="tot2">—</td>
+            <td id="tot3">—</td>
+            <td id="tot4">—</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="qr-box">
+      <svg width="60" height="60" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="2" y="2" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="3" y="3" width="4" height="4" fill="#f57c00"/>
+        <rect x="12" y="1" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="13" y="2" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="14" y="3" width="4" height="4" fill="#f57c00"/>
+        <rect x="1" y="12" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="2" y="13" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="3" y="14" width="4" height="4" fill="#f57c00"/>
+        <rect x="12" y="12" width="4" height="4" fill="#f57c00"/>
+        <rect x="17" y="12" width="2" height="2" fill="#f57c00"/>
+        <rect x="12" y="17" width="2" height="4" fill="#f57c00"/>
+        <rect x="15" y="15" width="2" height="2" fill="#f57c00"/>
+        <rect x="17" y="15" width="4" height="2" fill="#f57c00"/>
+        <rect x="17" y="18" width="2" height="3" fill="#f57c00"/>
+        <rect x="19" y="12" width="2" height="2" fill="#f57c00"/>
+      </svg>
+      <span class="qr-label">1era ronda</span>
+    </div>
+
+    <div class="brand">
+      <span class="brand-logo">X28</span>
+      <span class="brand-name">Alarmas</span>
+    </div>
+
+    <div class="slogan">¿En qué casa estás?</div>
+
+    <div class="qr-box">
+      <svg width="60" height="60" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="2" y="2" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="3" y="3" width="4" height="4" fill="#f57c00"/>
+        <rect x="12" y="1" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="13" y="2" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="14" y="3" width="4" height="4" fill="#f57c00"/>
+        <rect x="1" y="12" width="8" height="8" rx="1" fill="#f57c00"/>
+        <rect x="2" y="13" width="6" height="6" rx=".5" fill="#fff"/>
+        <rect x="3" y="14" width="4" height="4" fill="#f57c00"/>
+        <rect x="12" y="13" width="3" height="3" fill="#f57c00"/>
+        <rect x="16" y="12" width="2" height="5" fill="#f57c00"/>
+        <rect x="19" y="12" width="2" height="3" fill="#f57c00"/>
+        <rect x="12" y="17" width="5" height="2" fill="#f57c00"/>
+        <rect x="18" y="16" width="3" height="5" fill="#f57c00"/>
+        <rect x="12" y="20" width="5" height="1" fill="#f57c00"/>
+      </svg>
+      <span class="qr-label">Escanear</span>
+    </div>
+  </div>
+
+  <div id="status">Cargando datos...</div>
+</div>
+
+<script>
+// ============================================================
+// CONFIGURACIÓN — EDITÁ SOLO ESTA SECCIÓN
+// ============================================================
+
+// 1. Pegá acá la URL de tu Google Sheet publicado como CSV
+//    (Archivo → Compartir → Publicar en la web → CSV)
+//    Formato esperado:
+//    Fila 1: título de la pantalla (col A) | descripción (col B)
+//    Fila 2: nombres de categorías (col B..F)
+//    Fila 3+: evento, puntaje1, puntaje2, puntaje3, puntaje4, puntaje5
+
+const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vThKWArWxzyf1HPEVGkFq1oCWhyJo-6YGgP_GOOM-MN3M02crUiiQqooO2nSh6v31TPP8HQqjIx6UCR/pub?gid=0&single=true&output=csv";
+// Ejemplo:
+// const SHEET_URL = "https://docs.google.com/spreadsheets/d/XXXXXXXX/export?format=csv&gid=0";
+
+// 2. Cada cuántos segundos refrescar (mínimo 15 para no spamear el sheet)
+const REFRESH_INTERVAL = 30;
+
+// 3. Tiempo del cronómetro inicial en segundos (8:28 = 508)
+const INITIAL_SECONDS = 8 * 60 + 28;
+
+// ============================================================
+// DATOS DE DEMO (se usan si SHEET_URL no está configurada)
+// ============================================================
+const DEMO_DATA = {
+  title: "UN NUEVO DESAFÍO TE ESPERA, ¿ESTÁS PREPARADO?",
+  description: "Cada 4 años pasa algo que nos une más que cualquier otra cosa. Se viene, se viene...",
+  categories: ["Cercanía", "Eficiencia", "Tecnología", "Experiencia", "Cultura"],
+  rows: [
+    ["Votación Embajadores", 20, 0, 5, 5, 30],
+    ["Publicá los especialistas", 8, 6, 10, 2, 6],
+    ["Reto del Malvavisco", 0, 5, 1, 0, 0],
+    ["Workshop Ciberseg", 40, 50, 30, 100, 20],
+    ["Torneo de Truco", 65, 65, 60, 45, 55],
+  ]
+};
+
+// ============================================================
+// LÓGICA
+// ============================================================
+let timerSeconds = INITIAL_SECONDS;
+
+function formatTime(s) {
+  const m = Math.floor(s / 60), sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+setInterval(() => {
+  if (timerSeconds > 0) {
+    timerSeconds--;
+    document.getElementById('timer').textContent = formatTime(timerSeconds);
+  }
+}, 1000);
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n').map(l => l.split(',').map(c => c.trim().replace(/^"|"$/g, '')));
+  if (lines.length < 2) return null;
+  const dataRows = lines.slice(1).filter(r => r[0].toLowerCase() !== 'totales' && r[0] !== '');
+  return {
+    title: DEMO_DATA.title,
+    description: DEMO_DATA.description,
+    categories: lines[0].slice(1, 6),
+    rows: dataRows.map(r => [r[0], ...r.slice(1, 6).map(Number)])
+  };
+}
+
+function renderTable(data) {
+  // Título y descripción
+  document.getElementById('main-title').textContent = data.title;
+  document.getElementById('description').textContent = data.description;
+
+  // Categorías
+  const catClasses = ['cercanía','eficiencia','tecnologia','experiencia','cultura'];
+  data.categories.forEach((c, i) => {
+    const el = document.getElementById('cat' + i);
+    if (el) el.textContent = c;
+  });
+
+  // Filas
+  const tbody = document.getElementById('score-body');
+  tbody.innerHTML = '';
+  const totals = [0, 0, 0, 0, 0];
+
+  data.rows.forEach((row, ri) => {
+    const tr = document.createElement('tr');
+    tr.className = ri % 2 === 0 ? 'row-odd' : 'row-even';
+
+    const maxVal = Math.max(...row.slice(1));
+    const td0 = document.createElement('td');
+    td0.className = 'event-name';
+    td0.textContent = row[0];
+    tr.appendChild(td0);
+
+    row.slice(1).forEach((val, ci) => {
+      const td = document.createElement('td');
+      td.className = 'v-' + catClasses[ci];
+      if (val === maxVal && val > 0) td.classList.add('highlight');
+      td.textContent = val;
+      tr.appendChild(td);
+      totals[ci] += val;
+    });
+
+    tbody.appendChild(tr);
+  });
+
+  // Totales
+  const maxTot = Math.max(...totals);
+  totals.forEach((t, i) => {
+    const el = document.getElementById('tot' + i);
+    if (el) {
+      el.textContent = t;
+      el.style.fontSize = t === maxTot ? '30px' : '';
+    }
+  });
+}
+
+async function fetchData() {
+  const status = document.getElementById('status');
+  if (!SHEET_URL || SHEET_URL === "TU_URL_DE_GOOGLE_SHEETS_AQUI") {
+    renderTable(DEMO_DATA);
+    status.textContent = 'Modo demo — configurá SHEET_URL para datos reales';
+    return;
+  }
+  try {
+    const resp = await fetch(SHEET_URL + '&cachebust=' + Date.now());
+    const text = await resp.text();
+    const data = parseCSV(text);
+    if (data) {
+      renderTable(data);
+      status.textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es-AR');
+    } else {
+      status.textContent = 'Error al parsear datos';
+    }
+  } catch (e) {
+    renderTable(DEMO_DATA);
+    status.textContent = 'Sin conexión — mostrando último estado';
+  }
+}
+
+fetchData();
+setInterval(fetchData, REFRESH_INTERVAL * 1000);
+</script>
+</body>
+</html>
